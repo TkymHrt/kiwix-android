@@ -277,13 +277,15 @@ fun ReaderScreen(
       Scaffold(
         snackbarHost = { KiwixSnackbarHost(snackbarHostState = snackBarHost) },
         topBar = {
-          ReaderTopBar(
-            state,
-            actionMenuItems,
-            topAppBarScrollBehavior,
-            onReaderAction,
-            navigationIcon
-          )
+          ArticleTranslationBar(state) { translationActions ->
+            ReaderTopBar(
+              state,
+              translationActions + actionMenuItems,
+              topAppBarScrollBehavior,
+              onReaderAction,
+              navigationIcon
+            )
+          }
         },
         bottomBar = {
           if (!state.showNoBookOpenInReader) {

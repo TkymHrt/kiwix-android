@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools">
 
+  <queries>
+    <package android:name="dev.rodin.mt" />
+  </queries>
+  <uses-permission android:name="dev.rodin.mt.TRANSLATE" />
   <uses-permission
     android:name="android.permission.ACCESS_FINE_LOCATION"
     android:maxSdkVersion="32"

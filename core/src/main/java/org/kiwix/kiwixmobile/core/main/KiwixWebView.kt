@@ -72,6 +72,9 @@ open class KiwixWebView constructor(
   private var kiwixWebChromeClient: KiwixWebChromeClient? = null
   private var textZoomJob: Job? = null
   private var cachedZimFavicon: Bitmap? = null
+  internal val articleRevision = androidx.compose.runtime.mutableIntStateOf(0)
+  internal var translationTarget: String? = null
+  internal val archiveId get() = zimReaderContainer.id.orEmpty()
 
   val zimFavicon: Bitmap?
     get() = cachedZimFavicon ?: runCatching {

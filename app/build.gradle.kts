@@ -61,8 +61,9 @@ android {
   // it directly in the AndroidManifest file.
   namespace = "org.kiwix.kiwixmobile"
   defaultConfig {
-    resValue("string", "app_name", "Kiwix")
-    resValue("string", "app_search_string", "Search Kiwix")
+    applicationId = "dev.rodin.kiwix"
+    resValue("string", "app_name", "Kiwix Translate")
+    resValue("string", "app_search_string", "Search Kiwix Translate")
     versionCode = "".getVersionCode()
     versionName = generateVersionName()
     manifestPlaceholders["permission"] = "android.permission.MANAGE_EXTERNAL_STORAGE"
@@ -74,9 +75,15 @@ android {
 
   buildTypes {
     getByName("debug") {
+      // The companion app uses the same certificate for signature-level IPC.
+      providers.environmentVariable("APK_KEYSTORE").orNull?.let { key ->
+        signingConfigs.getByName("debug").storeFile = rootProject.file(key)
+      }
       multiDexKeepProguard = file("multidex-instrumentation-config.pro")
       buildConfigField("boolean", "KIWIX_ERROR_ACTIVITY", "false")
-      buildConfigField("boolean", "IS_PLAYSTORE", "false")
+      // Use the system picker and app-private ZIM library in the debug build too.
+      manifestPlaceholders["permission"] = "android.permission.placeholder"
+      buildConfigField("boolean", "IS_PLAYSTORE", "true")
     }
 
     getByName("release") {

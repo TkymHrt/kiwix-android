@@ -252,10 +252,12 @@ class KiwixTextToSpeech internal constructor(
         onSpeakingListener.onSpeakingEnded()
       }
     } else {
-      val locale = iSO3ToLocale(zimReaderContainer.zimMainLanguage)
+      val translated = (webView as? KiwixWebView)?.translationTarget
+      val locale = translated?.let { Locale.forLanguageTag(it) }
+        ?: iSO3ToLocale(zimReaderContainer.zimMainLanguage)
         ?: runCatching { Locale(zimReaderContainer.zimMainLanguage.orEmpty()) }.getOrNull()
         ?: Locale.getDefault()
-      if (MULTILINGUAL_LANGUAGE_CODE == zimReaderContainer.zimMainLanguage) {
+      if (translated == null && MULTILINGUAL_LANGUAGE_CODE == zimReaderContainer.zimMainLanguage) {
         Log.d(TAG_KIWIX, "TextToSpeech: disabled " + zimReaderContainer.zimMainLanguage)
         context.toast(R.string.tts_not_enabled, Toast.LENGTH_LONG)
         return
@@ -270,7 +272,9 @@ class KiwixTextToSpeech internal constructor(
         return
       }
       tts.language = locale
-      if (availability == LANG_MISSING_DATA ||
+      if (translated != null) {
+        readTranslation(webView, translated, showTtsLanguageDownloadDialog)
+      } else if (availability == LANG_MISSING_DATA ||
         getFeatures(tts).contains(Engine.KEY_FEATURE_NOT_INSTALLED)
       ) {
         // Show download dialog so user can install the missing voice pack
@@ -280,6 +284,31 @@ class KiwixTextToSpeech internal constructor(
           initWebView(webView)
           loadURL(webView)
         }
+      }
+    }
+  }
+
+  private fun readTranslation(
+    webView: KiwixWebView,
+    translated: String,
+    showTtsLanguageDownloadDialog: () -> Unit
+  ) {
+    val voice = tts.voices.orEmpty().firstOrNull {
+      it.locale.language == translated &&
+        !it.isNetworkConnectionRequired &&
+        Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
+    }
+    if (voice == null || tts.setVoice(voice) != SUCCESS) {
+      showTtsLanguageDownloadDialog.invoke()
+      return
+    }
+    webView.evaluateJavascript("window.rodinReader?.speech()?.join('\\n') || ''") { json ->
+      if (webView.translationTarget != translated) return@evaluateJavascript
+      val text = runCatching { org.json.JSONArray("[$json]").getString(0) }.getOrNull()
+      if (text.isNullOrBlank() || text == "null") {
+        context.toast(R.string.article_wait, Toast.LENGTH_SHORT)
+      } else if (requestAudioFocus()) {
+        TTSJavaScriptInterface().speakAloud(text)
       }
     }
   }
@@ -571,7 +600,7 @@ class KiwixTextToSpeech internal constructor(
     @Suppress("unused", "MagicNumber", "NestedBlockDepth")
     @JavascriptInterface
     fun speakAloud(content: String) {
-      val rawSentences = content.split("(?<=[.?!;:\\n])\\s+".toRegex())
+      val rawSentences = content.split("(?<=[.?!;:\\n])\\s+|(?<=[。！？])".toRegex())
         .filter(String::isNotBlank)
         .map(String::trim)
 
@@ -582,7 +611,7 @@ class KiwixTextToSpeech internal constructor(
         } else {
           val subParts = sentence.split("(?<=[,])\\s+".toRegex())
           for (part in subParts) {
-            if (part.isNotBlank()) pieces.add(part.trim())
+            if (part.isNotBlank()) pieces.addAll(part.trim().chunked(TextToSpeech.getMaxSpeechInputLength()))
           }
         }
       }

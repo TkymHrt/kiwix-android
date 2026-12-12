@@ -1,0 +1,16 @@
+<resources>
+  <string name="article_start">Translate</string>
+  <string name="article_stop">Original</string>
+  <string name="article_parallel">Bilingual</string>
+  <string name="article_none">No paragraphs to translate</string>
+  <string name="article_failed">Cannot connect to the translator</string>
+  <string name="article_model">Import the model in the translator app</string>
+  <string name="article_partial">Some paragraphs are only available in the original language</string>
+  <string name="article_working">Translating</string>
+  <string name="article_done">Translation complete</string>
+  <string name="article_only">Translation only</string>
+  <string name="article_nearby">Nearby text translated</string>
+  <string name="article_all">Whole article</string>
+  <string name="article_limit">Nearby only</string>
+  <string name="article_wait">Wait for a translation, then try again</string>
+</resources>

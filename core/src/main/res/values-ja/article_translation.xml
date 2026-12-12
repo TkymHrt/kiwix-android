@@ -1,0 +1,16 @@
+<resources>
+  <string name="article_start">翻訳</string>
+  <string name="article_stop">原文</string>
+  <string name="article_parallel">対訳</string>
+  <string name="article_none">翻訳できる本文がありません</string>
+  <string name="article_failed">「端末翻訳」に接続できません</string>
+  <string name="article_model">「端末翻訳」でモデルを取り込んでください</string>
+  <string name="article_partial">訳せなかった段落は原文で表示します</string>
+  <string name="article_working">翻訳中</string>
+  <string name="article_done">翻訳完了</string>
+  <string name="article_only">訳文のみ</string>
+  <string name="article_nearby">周辺を翻訳済み</string>
+  <string name="article_all">全文を翻訳</string>
+  <string name="article_limit">先読みのみ</string>
+  <string name="article_wait">訳文が表示されてから、もう一度お試しください</string>
+</resources>

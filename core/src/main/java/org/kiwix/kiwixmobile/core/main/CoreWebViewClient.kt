@@ -95,7 +95,16 @@ open class CoreWebViewClient(
     callback.webViewFailedLoading(request?.url.toString())
   }
 
+  override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+    super.onPageStarted(view, url, favicon)
+    if (view is KiwixWebView) {
+      view.articleRevision.intValue = 0
+      view.translationTarget = null
+    }
+  }
+
   override fun onPageFinished(view: WebView, url: String) {
+    if (view is KiwixWebView && url == view.url) view.articleRevision.intValue++
     val invalidUrl = url == ZimFileReader.CONTENT_PREFIX + "null"
     Log.d(TAG_KIWIX, "invalidUrl = $invalidUrl")
     if (invalidUrl) {
